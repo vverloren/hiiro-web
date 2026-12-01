@@ -1,4 +1,4 @@
-const CACHE = 'hiiro-shell-v2';
+const CACHE = 'hiiro-shell-v3';
 const previousCaches = ['melo-shell-v1', 'melo-shell-v2', 'melo-shell-v3'];
 const FILES = [
   './index.html', './styles.css', './app.js', './widget.js', './appearance.js', './particles.js', './local-eq.js', './favicon.ico', './config.js', './manifest.webmanifest',

@@ -457,9 +457,7 @@
     $('#accountStatus').textContent = statuses[accountState];
     $('#accountButton').textContent = initials(profile?.display_name);
     let account = `<div class="account-box"><h3>${esc(name)}</h3><p>${statuses[accountState]}</p></div>`;
-    if (accountState === 'local') {
-      account += '<div class="account-box"><p>Библиотека и оформление хранятся в этом браузере. Для друзей нужны подключённый Supabase и отдельные аккаунты.</p></div>';
-    } else if (accountState === 'guest') {
+    if (accountState === 'guest') {
       account += `<div class="account-box"><form id="authForm">
         <label class="field-label">Имя <span>для регистрации</span><input name="displayName" autocomplete="nickname" maxlength="80"></label>
         <label class="field-label">Электронная почта<input type="email" name="email" required autocomplete="email"></label>
