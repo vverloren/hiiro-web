@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; form-action 'self'; script-src 'self' https://w.soundcloud.com; style-src 'self' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://*.sndcdn.com; media-src 'self' blob:; connect-src 'self' https://soundcloud.com/oembed; frame-src https://w.soundcloud.com; worker-src 'self'; manifest-src 'self'">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#111418">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Hiiro">
+  <meta name="description" content="Личный SoundCloud-плеер для iPhone">
+  <link rel="icon" href="./favicon.ico" sizes="32x32">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="apple-touch-icon" href="./assets/icon-180.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&amp;family=IBM+Plex+Mono&amp;family=Playfair+Display:ital,wght@0,600;0,700;1,600&amp;family=Roboto:wdth,wght@75..100,400..700&amp;display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles.css">
+  <title>Hiiro — твоя музыка</title>
+</head>
+<body>
+  <div id="wallpaper" aria-hidden="true"></div><canvas id="particles" aria-hidden="true"></canvas>
+  <div class="app-shell">
+    <header class="topbar">
+      <h1>Hiiro<span class="dot">.</span></h1>
+      <button class="avatar-button" id="accountButton" aria-label="Аккаунт">М</button>
+    </header>
+
+    <main id="mainContent" class="main-content">
+      <section class="view active" data-view="library" aria-labelledby="libraryTitle">
+        <div class="hero-row">
+          <div>
+            <h2 id="libraryTitle">Твоя<br><em>библиотека.</em></h2>
+          </div>
+          <button class="round-button" id="addButton" aria-label="Добавить трек или плейлист"><span>+</span></button>
+        </div>
+        <div class="stats-row" id="statsRow"></div>
+        <p id="libraryStatus" class="modal-copy" role="status" hidden></p>
+        <div class="section-heading">
+          <h3>Сохранённое</h3>
+          <label class="sr-only" for="filterSelect">Фильтр библиотеки</label><select class="filter-select" id="filterSelect"><option value="all">Все записи</option><option value="track">Треки</option><option value="playlist">Плейлисты</option></select>
+        </div>
+        <div id="libraryList" class="library-list" aria-live="polite"></div>
+        <div id="emptyLibrary" class="empty-state" hidden>
+          <div class="empty-orbit">♪</div>
+          <h3>Здесь будет твоя музыка</h3>
+          <p>Добавь ссылку SoundCloud на трек или плейлист, чтобы собрать личную коллекцию.</p>
+          <button class="primary-button" data-action="add">Добавить ссылку</button>
+        </div>
+      </section>
+
+      <section class="view" data-view="friends" aria-labelledby="friendsTitle">
+        <div class="hero-row compact">
+          <div><p class="eyebrow accent">вместе</p><h2 id="friendsTitle">Музыка<br><em>друзей.</em></h2></div>
+        </div>
+        <div class="privacy-card"><span class="privacy-icon">✦</span><div><strong>Приватно по умолчанию</strong><p>Друзья видят только те коллекции, которыми с ними поделились.</p></div></div>
+        <div class="section-heading"><h3>Доступные библиотеки</h3><button class="text-button" id="refreshFriends">Обновить</button></div>
+        <p id="friendsStatus" class="modal-copy" role="status" hidden></p><div id="friendsList" class="friends-list" aria-live="polite"></div><section id="sharedLibrary" hidden><div class="section-heading"><h3 id="sharedTitle"></h3><button class="text-button" id="closeShared">Закрыть</button></div><div id="sharedList" class="library-list"></div></section>
+        <div id="emptyFriends" class="empty-state small"><div class="empty-orbit">◎</div><h3>Пока тихо</h3><p>Библиотека появится здесь, когда друг откроет тебе доступ.</p><button class="secondary-button" data-action="account">Открыть аккаунт</button></div>
+      </section>
+
+      <section class="view" data-view="settings" aria-labelledby="settingsTitle">
+        <div class="appearance-intro"><h2 id="settingsTitle">Оформление</h2><p>Тема, фон, эффект и обложки.</p></div>
+        <div id="appearanceControls">
+          <details class="appearance-section" open>
+            <summary>Тема и шрифт</summary>
+            <label class="setting-row"><span><b>Тема</b><small id="themeValue"></small></span><select id="themeSelect" aria-label="Тема"></select></label>
+            <label class="setting-row"><span><b>Шрифт</b><small id="fontValue"></small></span><select id="fontSelect" aria-label="Шрифт"></select></label>
+            <div class="settings-actions"><label class="file-control secondary-button">Загрузить шрифт<input id="fontFileInput" type="file" accept=".woff2,.woff,.ttf,.otf"></label><button type="button" class="text-button" id="removeFont">Удалить свой шрифт</button></div><p id="fontFileStatus" class="appearance-note" role="status" hidden></p>
+            <label class="range-row">Размер текста <output for="fontScaleInput"></output><input id="fontScaleInput" type="range" min="90" max="125" step="5"></label>
+            <label class="setting-row"><span><b>Акцент</b><small id="accentValue"></small></span><select id="accentSelect" aria-label="Акцент"></select></label>
+            <label class="setting-row" id="customColorRow"><span><b>Свой цвет</b></span><input id="customAccentInput" type="color" aria-label="Свой цвет"></label>
+            <label class="setting-row"><span><b>Плотность</b><small id="densityValue"></small></span><select id="densitySelect" aria-label="Плотность"></select></label>
+            <label class="range-row">Прозрачность панелей <output for="panelOpacityInput"></output><input id="panelOpacityInput" type="range" min="0" max="50" step="5"></label>
+            <label class="range-row">Прозрачность навигации <output for="navOpacityInput"></output><input id="navOpacityInput" type="range" min="0" max="50" step="5"></label>
+            <label class="range-row">Прозрачность плеера <output for="playerOpacityInput"></output><input id="playerOpacityInput" type="range" min="0" max="50" step="5"></label>
+          </details>
+          <details class="appearance-section">
+            <summary>Цвета интерфейса</summary>
+            <label class="setting-row toggle-row"><span><b>Своя палитра</b></span><input id="customColorsToggle" type="checkbox"><i class="toggle-ui"></i></label>
+            <div class="color-grid" id="customColorGrid" hidden>
+              <label>Фон страницы<input type="color" data-color="bg"></label>
+              <label>Панели<input type="color" data-color="paper"></label>
+              <label>Текст<input type="color" data-color="ink"></label>
+              <label>Навигация<input type="color" data-color="nav"></label>
+              <label>Плеер<input type="color" data-color="player"></label>
+            </div>
+            <p class="appearance-note" id="contrastStatus" role="status" hidden>Текст может плохо читаться на выбранном фоне.</p>
+          </details>
+          <details class="appearance-section">
+            <summary>Фон и эффекты</summary>
+            <label class="setting-row"><span><b>Фон</b><small id="wallpaperValue"></small></span><select id="wallpaperSelect" aria-label="Фон"></select></label>
+            <div class="settings-actions">
+              <label class="file-control secondary-button">Загрузить фон<input id="wallpaperInput" type="file" accept="image/jpeg,image/png,image/webp,image/gif,image/avif,video/mp4,video/webm,video/quicktime"></label>
+              <button type="button" class="text-button" id="removeWallpaper">Удалить фон</button>
+            </div>
+            <p class="appearance-note">Фото, GIF, анимированный WebP или видео до 24 МБ. Файл остаётся в этом браузере.</p>
+            <label class="range-row">Прозрачность фона <output for="wallpaperOpacityInput"></output><input id="wallpaperOpacityInput" type="range" min="0" max="100" step="5"></label>
+            <label class="range-row">Затемнение <output for="wallpaperDimInput"></output><input id="wallpaperDimInput" type="range" min="0" max="90" step="5"></label>
+            <label class="range-row">Размытие <output for="wallpaperBlurInput"></output><input id="wallpaperBlurInput" type="range" min="0" max="25"></label>
+            <label class="setting-row"><span><b>Эффект</b><small id="effectValue"></small></span><select id="effectSelect" aria-label="Эффект"></select></label>
+            <label class="setting-row toggle-row"><span><b>Анимации</b><small>Переходы, визуализатор и фон</small></span><input id="motionToggle" type="checkbox" checked><i class="toggle-ui"></i></label>
+            <label class="setting-row"><span><b>Частицы</b><small id="particlesValue"></small></span><select id="particlesSelect" aria-label="Частицы"></select></label>
+            <label class="setting-row" id="particleSymbolRow" hidden><span><b>Символ частицы</b><small>Один символ или эмодзи</small></span><input id="particleSymbolInput" maxlength="16" value="✦" aria-label="Символ частицы"></label>
+          </details>
+          <details class="appearance-section">
+            <summary>Обложки и плеер</summary>
+            <label class="setting-row"><span><b>Форма обложки</b><small id="coverValue"></small></span><select id="coverSelect" aria-label="Форма обложки"></select></label>
+            <label class="setting-row"><span><b>Обложки в библиотеке</b><small id="artworkValue"></small></span><select id="artworkSelect" aria-label="Обложки в библиотеке"></select></label>
+            <label class="setting-row"><span><b>Визуализатор SoundCloud</b><small id="visualizerValue"></small></span><select id="visualizerSelect" aria-label="Визуализатор SoundCloud"></select></label>
+            <label class="range-row">Прозрачность обложек <output for="artOpacityInput"></output><input id="artOpacityInput" type="range" min="0" max="90" step="5"></label>
+            <p class="appearance-note">Для отдельной записи нажми ⋯ → «Своя обложка». Визуализатор SoundCloud реагирует на паузу и запуск.</p>
+
+          </details>
+          <div class="settings-actions"><button type="button" class="text-button" id="resetAppearance">Сбросить оформление</button></div>
+          <p id="appearanceStatus" class="appearance-note" role="status" hidden></p>
+        </div>
+        <details class="appearance-section equalizer">
+          <summary>Эквалайзер</summary>
+          <p class="appearance-note">Регулирует звук выбранного аудиофайла. Виджет SoundCloud передаёт команды воспроизведения, но не даёт доступ к аудиосигналу.</p>
+          <div class="settings-actions"><label class="file-control secondary-button">Выбрать аудиофайл<input id="eqFile" type="file" accept="audio/mpeg,audio/mp4,audio/x-m4a,audio/aac,audio/wav,audio/x-wav,audio/ogg,audio/flac,audio/x-flac,audio/webm"></label></div>
+          <audio id="eqAudio" controls preload="metadata" hidden></audio><button type="button" class="text-button" id="removeEqFile" hidden>Убрать аудиофайл</button>
+          <div class="eq-presets"><label for="eqPreset">Пресет</label><select id="eqPreset"><option value="flat">Ровный</option><option value="bass">Бас</option><option value="voice">Голос</option><option value="air">Яркость</option><option value="custom">Вручную</option></select></div>
+          <div class="eq-bands" id="eqBands"></div>
+          <p id="eqStatus" class="appearance-note" role="status" hidden></p>
+        </details>
+        <div class="settings-group account-summary"><p class="group-label">Аккаунт</p><button class="setting-row account-row" data-action="account"><span><b id="accountName">Локальный режим</b><small id="accountStatus">Данные хранятся на этом устройстве</small></span><span class="chevron">›</span></button></div>
+        <p class="footer-note">Hiiro использует официальный SoundCloud Widget API. Фоновое воспроизведение и экран блокировки зависят от Safari и пока не гарантируются.</p>
+      </section>
+    </main>
+
+    <section class="now-playing" id="nowPlaying" aria-label="Сейчас играет">
+      <div class="now-art" id="nowArt">♪</div><div class="now-copy"><small id="nowType">готово к музыке</small><strong id="nowTitle">Выбери сохранённый трек</strong><span id="nowArtist">SoundCloud Widget</span></div><button class="play-button" id="playButton" aria-label="Открыть плеер" aria-expanded="false" aria-controls="playerPanel">▶</button>
+    </section>
+    <nav class="bottom-nav" aria-label="Основная навигация"><button class="nav-item active" data-nav="library"><span>⌂</span><small>Библиотека</small></button><button class="nav-item" data-nav="friends"><span>♧</span><small>Друзья</small></button><button class="nav-item" data-nav="settings"><span>◒</span><small>Настройки</small></button></nav>
+  </div>
+
+  <dialog class="modal" id="addModal" aria-labelledby="addHeading"><button class="close-button" data-close aria-label="Закрыть">×</button><p class="eyebrow accent">новая запись</p><h2 id="addHeading">Добавь ссылку<br><em>на музыку.</em></h2><p class="modal-copy">Вставь доступную для встраивания ссылку SoundCloud на трек или плейлист.</p><form id="addForm"><label class="field-label" for="soundUrl">Ссылка SoundCloud</label><input id="soundUrl" name="url" type="url" inputmode="url" placeholder="https://soundcloud.com/..." required autocomplete="off"><label class="field-label" for="soundTitle">Название <span>необязательно</span></label><input id="soundTitle" name="title" type="text" maxlength="300" placeholder="Например, Sunday morning" autocomplete="off"><label class="field-label">Тип<select name="kind"><option value="auto">Определить автоматически</option><option value="track">Трек</option><option value="playlist">Плейлист</option></select></label><button class="primary-button full" type="submit">Сохранить в библиотеку</button><p class="form-error" id="addError" role="alert"></p></form></dialog>
+
+  <dialog class="modal account-modal" id="accountModal" aria-labelledby="accountHeading"><button class="close-button" data-close aria-label="Закрыть">×</button><p class="eyebrow accent">доступ</p><h2 id="accountHeading">Твой<br><em>аккаунт.</em></h2><p class="modal-copy">Настройки и библиотека приватны по умолчанию. Друзья получают доступ только по твоему решению.</p><div id="accountPanel"></div></dialog>
+
+  <dialog class="modal" id="coverModal" aria-labelledby="coverHeading">
+    <button class="close-button" data-close aria-label="Закрыть">×</button>
+    <h2 id="coverHeading">Обложка</h2>
+    <p class="modal-copy" id="coverTitle"></p>
+    <div class="settings-actions"><label class="file-control secondary-button">Своя обложка<input id="coverInput" type="file" accept="image/jpeg,image/png,image/webp,image/gif,image/avif,video/mp4,video/webm,video/quicktime"></label></div>
+    <p class="appearance-note">Фото, GIF, анимированный WebP или видео до 8 МБ. Файл виден только в этом браузере.</p>
+    <div class="settings-actions"><button type="button" class="text-button" id="removeCover">Вернуть исходную обложку</button><button type="button" class="text-button danger" id="deleteTrack">Удалить запись</button></div>
+    <p id="coverStatus" class="appearance-note" role="status" hidden></p>
+  </dialog>
+  <div class="toast" id="toast" role="status"></div>
+  <section class="player-panel" id="playerPanel" aria-label="Плеер SoundCloud" hidden>
+    <div class="section-heading"><h3>Сейчас играет</h3><button class="text-button" id="closePlayer">Свернуть</button></div>
+    <div class="visualizer" id="visualizer" data-playing="false" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <p id="widgetStatus" class="modal-copy" role="status"></p>
+    <div class="widget-host" id="widgetHost"></div>
+    <div class="player-actions">
+      <button class="secondary-button" id="widgetPlay" disabled>Слушать</button>
+      <a id="soundcloudLink" target="_blank" rel="noopener noreferrer">Открыть в SoundCloud ↗</a>
+    </div>
+  </section>
+  <script defer src="./config.js"></script>
+  <script defer src="./widget.js"></script>
+  <script defer src="./appearance.js"></script>
+  <script defer src="./particles.js"></script>
+  <script defer src="./local-eq.js"></script>
+  <script defer src="./app.js"></script>
+</body>
+</html>
